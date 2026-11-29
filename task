@@ -2,11 +2,6 @@
 # Usage: https://taskfile.build/usage/
 set -e
 
-if [[ -f ".env" ]]; then
-    # shellcheck source=/dev/null
-    source ".env"
-fi
-
 help-table() {
     local -a rows
     local max_cmd=7 max_opt=6 max_desc=11
@@ -151,13 +146,14 @@ help() {
 
 # Dynamic env vars
 
+if [[ -f ".env" ]]; then
+    # shellcheck source=/dev/null
+    source ".env"
+fi
+
 TASK_DOTENV_DIR="$PWD/inventories/dotenv"
 GIT_BRANCH=$(git symbolic-ref --short -q HEAD)
 LLM_MODEL=${LLM_MODEL:="llama"}
-
-if [[ -a ".env" ]]; then
-    export $(cat .env | sed 's/^#.*//g' | xargs)
-fi
 
 # Import commands
 
