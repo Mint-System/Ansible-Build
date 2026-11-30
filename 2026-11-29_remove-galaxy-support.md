@@ -1,17 +1,17 @@
 ---
-commit_ref:
+commit_ref: bd5c50fb749ded6ac44d7e59d94e3a9cc49052bd
 title: "Remove galaxy support"
 author: "Janik von Rotz <login@janikvonrotz.ch>"
 session_id:
 action: execute
-state: draft
-date_completed: YYYY-MM-DD
-harness:
-provider:
-model:
-sandbox:
-input_tokens:
-output_tokens:
+state: completed
+date_completed: 2026-11-30
+harness: pi
+provider: deepseek
+model: deepseek-v4-1-flash-1017
+sandbox: local
+input_tokens: 41232
+output_tokens: 4848
 ---
 
 # Remove galaxy support
@@ -34,6 +34,14 @@ This includes removing the `.env.template`.
 
 ## Worklog
 
-@Clanker Add a summary here once the task has been completed.
+Removed all Ansible Galaxy publishing support from the project:
 
-@Clanker If author confirms results set frontmatter state to completed, otherwise to aborted. Update date, harness, sandbox, provider and model. If you have access to session info update token count. Finally, update the changelog with the most important changes.
+- `galaxy.yml`: deleted the collection manifest.
+- `.env.template`: deleted, it only contained `GALAXY_API_TOKEN`.
+- `task`: removed the `===GALAXY===` help section and the `build-galaxy` / `publish-galaxy` commands.
+- `ansible.cfg` and `ansible.cfg.template`: removed the `[galaxy]` and `[galaxy_server.release_galaxy]` sections.
+- `bin/visualize-dependencies`: dropped the dead `galaxy_info.kind` fallback when reading a role's `kind` from `meta/main.yml`.
+
+Not changed: `meta/runtime.yml` (collection runtime metadata) and the role `meta/main.yml` files, which contain no Galaxy data. `docs/` and the workflows had no Galaxy references.
+
+Verification: `bash -n task` passes, `./task help` no longer lists Galaxy commands, `./bin/visualize-dependencies` runs successfully, and `./task lint` reports the same 19 pre-existing failures as before the change (baseline confirmed via `git stash`).
