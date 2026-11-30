@@ -46,10 +46,10 @@ For a private repo, pass the ssh url with `-r` and the deploy key with `-k`.
 ```bash
 odoo-repos-clone \
     -p /usr/share/odoo01/addons \
-    -r ssh://git@github.com/Mint-System/Odoo-Apps-Swift-Link.git \
+    -r ssh://git@github.com/Mint-System/Odoo-Apps-Customer-Repo.git \
     -b 19.0 \
-    -t mint-system-swift-link \
-    -k ~/.ssh/odoo-apps-swift-link
+    -t mint-system-customer-repo \
+    -k ~/.ssh/odoo-apps-customer-repo
 ```
 
 `-r` accepts `ssh://`, `https://` and the scp-like `git@host:path` form. The key is detected for both ssh variants, `https://` ignores `-k`.
@@ -57,7 +57,7 @@ odoo-repos-clone \
 `-k` persists the key in the repo config, so later pulls work without the parameter.
 
 ```bash
-odoo-repos-pull -p /usr/share/odoo01/addons/mint-system-swift-link
+odoo-repos-pull -p /usr/share/odoo01/addons/mint-system-customer-repo
 ```
 
 See the [ssh](../../roles/ssh/) role for generating and deploying the deploy key.
@@ -83,8 +83,8 @@ A private repo records the ssh url instead.
 
 ```yaml
 odoo_repos:
-  - path: mint-system-swift-link
-    url: ssh://git@github.com/Mint-System/Odoo-Apps-Swift-Link.git
+  - path: mint-system-customer-repo
+    url: ssh://git@github.com/Mint-System/Odoo-Apps-Customer-Repo.git
     branch: 19.0
 ```
 
