@@ -6,9 +6,3 @@ stdout_callback = default
 callback_result_format = yaml
 display_skipped_hosts = false
 ansible_managed = Warning: File is managed by Ansible
-
-[galaxy]
-server_list = release_galaxy
-
-[galaxy_server.release_galaxy]
-url=https://galaxy.ansible.com/

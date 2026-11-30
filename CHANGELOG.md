@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Removed `snap_packages` from `packages` role.
 - Removed `grafana-backup` script from `grafana` role.
+- Removed Ansible Galaxy support: deleted `galaxy.yml` and `.env.template`, dropped the `build-galaxy` and `publish-galaxy` commands from `task`, and removed the `[galaxy]` config from `ansible.cfg` and `ansible.cfg.template`. `bin/visualize-dependencies` now reads only the role `kind` key instead of the `galaxy_info.kind` fallback. This collection can no longer be published to Ansible Galaxy.
 
 ### Added
 

@@ -23,9 +23,6 @@ help-table() {
     rows+=("===LOGOS===| | ")
     rows+=("resize-logos|[path]|Resize logos to 200x200.")
     rows+=("convert-logos||Convert all .jpg logos to .png.")
-    rows+=("===GALAXY===| | ")
-    rows+=("build-galaxy||Create tarball of collection.")
-    rows+=("publish-galaxy||Publish tarball to Ansible Galaxy.")
     rows+=("===DOCS===| | ")
     rows+=("build-zensical-docs||Build the Zensical docs site.")
     rows+=("dev-zensical-docs||Run Zensical documentation dev server.")
@@ -605,25 +602,6 @@ list-deployments-odoo() {
         printf "| %-${COL_WIDTH_ALIAS}s | %-${COL_WIDTH_HOSTNAME}s | %-${COL_WIDTH_IMAGE}s |\n" \
             "$ALIAS" "$ODOO_HOSTNAME" "$ODOO_IMAGE"
     done
-}
-
-# Galaxy
-
-build-galaxy() {
-    local version=$(yq eval '.version' galaxy.yml)
-    local namespace=$(yq eval '.namespace' galaxy.yml)
-    local name=$(yq eval '.name' galaxy.yml)
-
-    ansible-galaxy collection build
-    mv $namespace-$name-$version.tar.gz tmp/
-}
-
-publish-galaxy() {
-    local version=$(yq eval '.version' galaxy.yml)
-    local namespace=$(yq eval '.namespace' galaxy.yml)
-    local name=$(yq eval '.name' galaxy.yml)
-
-    ansible-galaxy collection publish tmp/$namespace-$name-$version.tar.gz --token "$GALAXY_API_TOKEN"
 }
 
 # Test commands
