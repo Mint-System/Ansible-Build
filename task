@@ -93,7 +93,7 @@ help-table() {
         if [[ "$cmd" =~ ^===.*===$ ]]; then
             group_name="${cmd/===/}"
             group_name="${group_name/===/}"
-            
+
             if [ "$first_row" = true ]; then
                 first_row=false
             else
@@ -102,7 +102,7 @@ help-table() {
                     "$max_opt" "$(printf '%*s' "$max_opt" '' | tr ' ' '-')" \
                     "$max_desc" "$(printf '%*s' "$max_desc" '' | tr ' ' '-')"
             fi
-            
+
             local left_pad=$(( (max_cmd - ${#group_name}) / 2 ))
             local right_pad=$(( max_cmd - left_pad - ${#group_name} ))
             printf '| %*s%s%*s | %*s | %*s |\n' \
@@ -111,7 +111,7 @@ help-table() {
                 "$right_pad" "" \
                 "$max_opt" "" \
                 "$max_desc" ""
-            
+
             printf '|-%*s-|-%*s-|-%*s-|\n' \
                 "$max_cmd" "$(printf '%*s' "$max_cmd" '' | tr ' ' '-')" \
                 "$max_opt" "$(printf '%*s' "$max_opt" '' | tr ' ' '-')" \
