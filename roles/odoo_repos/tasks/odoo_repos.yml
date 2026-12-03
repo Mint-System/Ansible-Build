@@ -74,45 +74,31 @@
 - name: Shallow ssh clone with sparse checkout
   ansible.builtin.shell: |
     set -e
-    if [ -d "{{ odoo_data_dir }}/{{ item.path }}/.git" ]; then
-      cd "{{ odoo_data_dir }}/{{ item.path }}"
-      current_url=$(git config --get remote.origin.url || echo "")
+    repo_path="{{ odoo_data_dir }}/{{ item.path }}"
+    if [ -d "$repo_path/.git" ]; then
+      current_url=$(git -C "$repo_path" config --get remote.origin.url || echo "")
       if [ "$current_url" != "{{ item.url }}" ]; then
-        cd ..
-        rm -rf "{{ item.path }}"
-        git init "{{ item.path }}"
-        cd "{{ item.path }}"
-        git config core.sshCommand "ssh -i '{{ odoo_repo_key_file }}' -o IdentitiesOnly=yes -o StrictHostKeyChecking=no"
-        git config core.sparseCheckout true
-        echo "{{ item.sparse_dirs | join('\n') }}" > .git/info/sparse-checkout
-        git remote add origin "{{ item.url }}"
-      else
-        git config core.sshCommand "ssh -i '{{ odoo_repo_key_file }}' -o IdentitiesOnly=yes -o StrictHostKeyChecking=no"
+        rm -rf "$repo_path"
+        git init "$repo_path"
+        git -C "$repo_path" remote add origin "{{ item.url }}"
       fi
-      {% if item.branch is defined %}
-      git fetch --depth=1 origin "{{ item.branch }}"
-      {% elif item.commit is defined %}
-      git fetch --depth=1 origin "{{ item.commit }}"
-      {% else %}
-      git fetch --depth=1 origin "{{ odoo_version }}"
-      {% endif %}
-      git checkout -f FETCH_HEAD
     else
-      git init "{{ odoo_data_dir }}/{{ item.path }}"
-      cd "{{ odoo_data_dir }}/{{ item.path }}"
-      git config core.sshCommand "ssh -i '{{ odoo_repo_key_file }}' -o IdentitiesOnly=yes -o StrictHostKeyChecking=no"
-      git config core.sparseCheckout true
-      echo "{{ item.sparse_dirs | join('\n') }}" > .git/info/sparse-checkout
-      git remote add origin "{{ item.url }}"
-      {% if item.branch is defined %}
-      git fetch --depth=1 origin "{{ item.branch }}"
-      {% elif item.commit is defined %}
-      git fetch --depth=1 origin "{{ item.commit }}"
-      {% else %}
-      git fetch --depth=1 origin "{{ odoo_version }}"
-      {% endif %}
-      git checkout FETCH_HEAD
+      git init "$repo_path"
+      git -C "$repo_path" remote add origin "{{ item.url }}"
     fi
+    git -C "$repo_path" config core.sshCommand "ssh -i '{{ odoo_repo_key_file }}' -o IdentitiesOnly=yes -o StrictHostKeyChecking=no"
+    {% if item.branch is defined %}
+    git -C "$repo_path" fetch --depth=1 origin "{{ item.branch }}"
+    {% elif item.commit is defined %}
+    git -C "$repo_path" fetch --depth=1 origin "{{ item.commit }}"
+    {% else %}
+    git -C "$repo_path" fetch --depth=1 origin "{{ odoo_version }}"
+    {% endif %}
+    git -C "$repo_path" checkout -f FETCH_HEAD
+    # Always apply the current sparse pattern, so changed sparse_dirs take effect on existing repos
+    git -C "$repo_path" config core.sparseCheckout true
+    printf '%s\n' {{ item.sparse_dirs | map('quote') | join(' ') }} > "$repo_path/.git/info/sparse-checkout"
+    git -C "$repo_path" read-tree -mu HEAD
   when:
     - item.url is regex('^git@')
     - item.sparse_dirs is defined
@@ -182,20 +168,18 @@
       if [ "$current_url" != "{{ item.url }}" ]; then
         rm -rf "$repo_path"
         git init "$repo_path"
-        git -C "$repo_path" config core.sparseCheckout true
-        echo "{{ item.sparse_dirs | join('\n') }}" > "$repo_path/.git/info/sparse-checkout"
         git -C "$repo_path" remote add origin "{{ item.url }}"
       fi
-      git -C "$repo_path" fetch --depth=1 origin "{{ item.branch }}"
-      git -C "$repo_path" checkout -f FETCH_HEAD
     else
       git init "$repo_path"
-      git -C "$repo_path" config core.sparseCheckout true
-      echo "{{ item.sparse_dirs | join('\n') }}" > "$repo_path/.git/info/sparse-checkout"
       git -C "$repo_path" remote add origin "{{ item.url }}"
-      git -C "$repo_path" fetch --depth=1 origin "{{ item.branch }}"
-      git -C "$repo_path" checkout FETCH_HEAD
     fi
+    git -C "$repo_path" fetch --depth=1 origin "{{ item.branch }}"
+    git -C "$repo_path" checkout -f FETCH_HEAD
+    # Always apply the current sparse pattern, so changed sparse_dirs take effect on existing repos
+    git -C "$repo_path" config core.sparseCheckout true
+    printf '%s\n' {{ item.sparse_dirs | map('quote') | join(' ') }} > "$repo_path/.git/info/sparse-checkout"
+    git -C "$repo_path" read-tree -mu HEAD
   when:
     - item.url is regex('https://')
     - item.sparse_dirs is defined

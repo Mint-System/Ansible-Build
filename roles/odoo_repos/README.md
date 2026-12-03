@@ -61,6 +61,20 @@ odoo_repos:
     commit: 13db977fca67da8278fbdc5753f425583b304c67
 ```
 
+### Sparse checkout
+
+Define `sparse_dirs` to check out only the listed directories of a repo. The pattern is reapplied on every run, so adding or removing entries updates an existing checkout in place.
+
+```yml
+odoo_repos:
+  - path: addons/bemade-bemade-addons
+    url: https://github.com/bemade/bemade-addons.git
+    branch: 19.0
+    sparse_dirs:
+      - base_caldav
+      - caldav_sync
+```
+
 ### Pull repo manually
 
 Navigate into the repo directory on the server `cd /usr/share/odoo01/enterprise` and run:

@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated PostgreSQL volume mount path from `/var/lib/postgresql/data` to `/var/lib/postgresql` in `README.md`, `roles/docker_compose/README.md`, `roles/postgres/README.md`, and `roles/postgres/defaults/main.yml`.
 - Updated default PostgreSQL image version from `postgres:14-alpine` to `postgres:18-alpine` in `roles/postgres/README.md`.
 - `odoo_repos` role creates repo directories with mode `2775` and grants the Odoo group write access, so group members can clone and pull.
+- `odoo_repos` role reapplies the `sparse_dirs` pattern on every run with `read-tree`, so adding or removing entries from an existing sparse checkout takes effect. Previously the pattern was only written when the remote URL changed.
 - `certbot` role skips certificates that have a `dns` attribute, as those are issued by `acme_sh`, and sanitizes wildcard container names.
 - Moved `docs/upgrade-odoo.md` to `docs/Guides/upgrade-odoo.md`.
 - `odoo-repos-clone` only changes the repo group when it differs from the addons path group and warns instead of failing when the change is not permitted.
