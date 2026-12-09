@@ -68,3 +68,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed `nginx_waf` role `tasks_from` referencing a task file without the `.yml` extension.
 - Fixed `postgres` and `odoo` scripts connecting with a `postgres://user:password@host/db` URI. Passwords containing `/` or `:` (or starting with a digit) were truncated by URI parsing, so libpq reported `invalid integer value "..." for connection option "port"`. Scripts now pass the password via `PGPASSWORD` and use `-U`/`-h`/`-d` flags.
 - `docker-postgres-drop` no longer hides connection errors behind `2>/dev/null` and reports `does not exist` only when the existence check succeeds.
+- Fixed `docker-postgres-shell` and `docker-postgres-rename` passing a second `docker exec` into the already prefixed psql command array, which made Docker interpret `docker` as the container name.
