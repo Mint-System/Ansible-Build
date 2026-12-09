@@ -66,3 +66,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed `cron` role failing on hosts without `/etc/rsyslog.d/50-default.conf`.
 - Fixed `odoo` role backup tag not matching the docker odoo backup tasks.
 - Fixed `nginx_waf` role `tasks_from` referencing a task file without the `.yml` extension.
+- Fixed `postgres` and `odoo` scripts connecting with a `postgres://user:password@host/db` URI. Passwords containing `/` or `:` (or starting with a digit) were truncated by URI parsing, so libpq reported `invalid integer value "..." for connection option "port"`. Scripts now pass the password via `PGPASSWORD` and use `-U`/`-h`/`-d` flags.
+- `docker-postgres-drop` no longer hides connection errors behind `2>/dev/null` and reports `does not exist` only when the existence check succeeds.

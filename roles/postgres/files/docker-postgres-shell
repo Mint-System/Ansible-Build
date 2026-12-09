@@ -2,7 +2,7 @@
 set -e
 
 script=$(basename "$0")
-version="1.0.1"
+version="1.0.2"
 
 help() {
     echo
@@ -42,10 +42,12 @@ while getopts ':c: :d: :s: :V' opt; do
     esac
 done
 
+psql_command=(docker exec "$container" psql -U "$(docker exec "$container" printenv POSTGRES_USER)" -h localhost -p 5432 -d "$database")
+
 if [[ -n $query ]]; then
     echo "Execute SQL query in container $container on database $database."
-    docker exec "$container" /bin/bash -c "psql postgresql://\$POSTGRES_USER:\$POSTGRES_PASSWORD@\$HOSTNAME/$database -c \"$query\""
+    docker exec --env PGPASSWORD="$(docker exec "$container" printenv POSTGRES_PASSWORD)" "${psql_command[@]}" -c "$query"
 else
     echo "Start psql shell in container $container on database $database."
-    docker exec -it "$container" /bin/bash -c "psql postgresql://\$POSTGRES_USER:\$POSTGRES_PASSWORD@\$HOSTNAME/$database"
+    docker exec -it --env PGPASSWORD="$(docker exec "$container" printenv POSTGRES_PASSWORD)" "${psql_command[@]}"
 fi

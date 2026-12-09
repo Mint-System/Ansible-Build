@@ -2,7 +2,7 @@
 set -e
 
 script=$(basename "$0")
-version="1.0.1"
+version="1.0.2"
 
 help() {
     echo
@@ -46,4 +46,8 @@ where table_schema = 'public'
 order by 3 desc;"
 
 echo "Show table size for database $database in container $container"
-docker exec $container /bin/bash -c "psql postgresql://\$POSTGRES_USER:\$POSTGRES_PASSWORD@\$HOSTNAME/$database -c \"$query\""
+docker exec --env PGPASSWORD="$(docker exec "$container" printenv POSTGRES_PASSWORD)" \
+    "$container" psql \
+    -U "$(docker exec "$container" printenv POSTGRES_USER)" \
+    -h localhost -p 5432 -d "$database" \
+    -c "$query"

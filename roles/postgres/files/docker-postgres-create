@@ -2,7 +2,7 @@
 set -e
 
 script=$(basename "$0")
-version="1.0.1"
+version="1.0.2"
 
 help() {
   echo
@@ -45,5 +45,9 @@ if [[ "$databases"  =~ "$database" ]]; then
 fi
 
 echo "Create Postgres database $database ..."
-docker exec -i $container /bin/bash -c "psql postgresql://\$POSTGRES_USER:\$POSTGRES_PASSWORD@\$HOSTNAME/postgres -c 'CREATE DATABASE \"$database\";'"
+docker exec -i --env PGPASSWORD="$(docker exec "$container" printenv POSTGRES_PASSWORD)" \
+    "$container" psql \
+    -U "$(docker exec "$container" printenv POSTGRES_USER)" \
+    -h localhost -p 5432 -d postgres \
+    -c "CREATE DATABASE \"$database\";"
 echo "Database $database has been created."

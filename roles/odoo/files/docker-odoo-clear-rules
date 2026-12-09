@@ -2,7 +2,7 @@
 set -e
 
 script=$(basename "$0")
-version="1.0.1"
+version="1.0.2"
 
 help() {
   echo
@@ -41,7 +41,7 @@ while getopts ':c: :d: :V' opt; do
 done
 
 echo "Delete all noupdate security rules for $database in $container :"
-docker exec "$container" /bin/bash -c "psql postgresql://\$PGUSER:\$PGPASSWORD@\$PGHOST/$database -c \"DELETE FROM ir_rule
+docker exec "$container" /bin/bash -c "psql -U \"$PGUSER\" -h \"$PGHOST\" -d \"$database\" -c \"DELETE FROM ir_rule
 WHERE id IN (
     SELECT res_id
     FROM ir_model_data
