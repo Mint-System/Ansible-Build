@@ -47,6 +47,7 @@ taskfile_build_cron_jobs:
     minute: "0"
     command: ./task build
     disabled: true # default: false
+    suffix: write-node-exporter-metric -c "Nightly build" -v $? # default: none, runs on the host
 ```
 
 And include it in your playbook.

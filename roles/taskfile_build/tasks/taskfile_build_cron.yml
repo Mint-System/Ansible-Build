@@ -4,7 +4,8 @@
     name: "{{ item.name }}"
     hour: "{{ item.hour | default('*') }}"
     minute: "{{ item.minute | default('*') }}"
-    job: "docker exec {{ '-w ' ~ item.chdir ~ ' ' if item.chdir is defined else '' }}{{ taskfile_build_hostname }} {{ item.command }}"
+    # `suffix` runs on the host after the container command, e.g. to write a metric with the exit code
+    job: "docker exec {{ '-w ' ~ item.chdir ~ ' ' if item.chdir is defined else '' }}{{ taskfile_build_hostname }} {{ item.command }}{{ '; ' ~ item.suffix if item.suffix is defined else '' }}"
     disabled: "{{ item.disabled | default(false) }}"
     state: "{{ item.state | default('present') }}"
   loop: "{{ taskfile_build_cron_jobs }}"

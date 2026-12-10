@@ -304,8 +304,9 @@ generate-encrypted-string() {
 }
 
 convert-vault-file() {
-    if [[ -z "$1" ]]; then echo '$1 is empty'; exit; fi
-    if [[ -z "$2" ]]; then echo '$2 is empty'; exit; fi
+    activate-venv
+    if [[ -z "$1" ]]; then echo '$1/vault_id is empty'; exit; fi
+    if [[ -z "$2" ]]; then echo '$2/path is empty'; exit; fi
 
     local vault_id="$1"
     local file_path="$2"
