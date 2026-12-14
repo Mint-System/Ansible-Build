@@ -49,6 +49,7 @@
       ODOO_ENTERPRISE_PATH: /mnt/enterprise
       ADMIN_PASSWD: "{{ odoo_master_password }}"
       DB_FILTER: "{{ odoo_dbfilter }}"
+      DB_NAME: "{{ odoo_db_name }}"
       LIST_DB: "{{ odoo_list_db }}"
       PROXY_MODE: "{{ odoo_proxy_mode }}"
       LOG_LEVEL: "{{ odoo_log_level }}"
