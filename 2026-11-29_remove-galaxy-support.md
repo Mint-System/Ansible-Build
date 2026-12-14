@@ -1,5 +1,5 @@
 ---
-commit_ref: 779a1d9ea429bad65ee8974ffbb0c78122ad3b59
+commit_ref: f2aa87a5925bc0c6fd8519cc49f94503339c7c49
 title: "Remove galaxy support"
 author: "Janik von Rotz <login@janikvonrotz.ch>"
 session_id:
