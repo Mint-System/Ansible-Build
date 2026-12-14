@@ -2,7 +2,7 @@
 set -e
 
 script=$(basename "$0")
-version="1.0.3"
+version="1.0.4"
 
 help() {
     echo
@@ -40,15 +40,22 @@ done
 docker_exec="docker exec $container"
 docker_exec_root="docker exec --user root $container"
 
-echo "Kill database connections on $database"
-query="SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$database';"
-$docker_exec psql -U "$PGUSER" -h "$PGHOST" -d postgres -c "$query"
+echo "Checking if database $database exists"
+exists=$($docker_exec psql -U "$PGUSER" -h "$PGHOST" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$database';")
 
-echo "Drop database $database"
-query="DROP DATABASE \\\"$database\\\";"
-$docker_exec psql -U "$PGUSER" -h "$PGHOST" -d postgres -c "$query" || true
+if [[ "$exists" != '1' ]]; then
+    echo "Database $database does not exist. Nothing to drop."
+else
+    echo "Kill database connections on $database"
+    query="SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$database';"
+    $docker_exec psql -U "$PGUSER" -h "$PGHOST" -d postgres -c "$query"
+
+    echo "Drop database $database"
+    query="DROP DATABASE \"$database\";"
+    $docker_exec psql -U "$PGUSER" -h "$PGHOST" -d postgres -c "$query"
+fi
 
 echo "Remove filestore $database"
-$docker_exec_root sh -c "rm -rf /var/lib/odoo/filestore/$database"
+$docker_exec_root sh -c "rm -rf /var/lib/odoo/filestore/$database" || true
 
 echo "The Odoo database $database has been removed."
