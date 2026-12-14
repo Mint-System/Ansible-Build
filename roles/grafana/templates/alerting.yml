@@ -1,0 +1,46 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: {{ grafana_alerting_contact_point_name }}
+    receivers:
+      - uid: grafana-alerting-email
+        type: email
+        disableResolveMessage: false
+        settings:
+          addresses: {{ grafana_alerting_email_addresses }}
+          singleEmail: {{ grafana_alerting_email_single | lower }}
+
+policies:
+  - orgId: 1
+    receiver: {{ grafana_alerting_contact_point_name }}
+    group_by:
+      - alertname
+    routes:
+{% for route in grafana_alerting_routes %}
+      - receiver: {{ grafana_alerting_contact_point_name }}
+        object_matchers:
+          - ['{{ route.label }}', '=', '{{ route.value }}']
+        repeat_interval: {{ route.repeat_interval }}
+{% if route.mute_time_intervals is defined %}
+        mute_time_intervals:
+{% for interval in route.mute_time_intervals %}
+          - {{ interval }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+muteTimes:
+{% for mute_time in grafana_alerting_time_intervals %}
+  - orgId: 1
+    name: {{ mute_time.name }}
+    time_intervals:
+      - location: {{ mute_time.timezone }}
+        weekdays: {{ mute_time.weekdays | default(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']) }}
+        days_of_month: {{ mute_time.days_of_month | default([]) }}
+        months: {{ mute_time.months | default([]) }}
+        years: {{ mute_time.years | default([]) }}
+        times:
+          - start_time: "{{ mute_time.start_time }}"
+            end_time: "{{ mute_time.end_time }}"
+{% endfor %}

@@ -31,7 +31,22 @@ grafana_mail_from: grafana@example.com
 grafana_mail_from_name: Monitoring # default: Grafana
 grafana_mail_username: bot@example.com
 grafana_mail_password: "{{ vault_grafana_mail_password }}"
+
+grafana_alerting_contact_point_name: E-Mail # default: E-Mail
+grafana_alerting_email_addresses: ops@example.com # default: ''
+grafana_alerting_email_single: true # default: true
+grafana_alerting_routes: # default: []
+  - label: severity
+    value: critical
+    repeat_interval: 4h
+grafana_alerting_time_intervals: # default: []
+  - name: Backup window
+    timezone: Europe/Zurich
+    start_time: "01:00"
+    end_time: "03:00"
 ```
+
+The `grafana_alerting_*` vars render `alerting.yml` and provision contact points, notification policies and time intervals.
 
 And include it in your playbook.
 
@@ -42,6 +57,12 @@ And include it in your playbook.
 ```
 
 ## Docs
+
+### Alerting
+
+The role renders `alerting.yml` and mounts it to `/etc/grafana/provisioning/alerting/`. It provisions the contact points, the notification policies and the time intervals from the `grafana_alerting_*` vars configured above.
+
+The contact point is only created when `grafana_alerting_email_addresses` is set. Alert rules are not provisioned, they stay in Prometheus. See [Grafana alerting](https://grafana.com/docs/grafana/latest/alerting/set-up/provision-alerting-resources/file-provisioning/) for the file format.
 
 ### Setup Loki Nginx config 
 

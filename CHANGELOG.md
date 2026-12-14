@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New `odoo_repos` scripts `odoo-repos-list`, `odoo-repos-clone` and `odoo-repos-pull` including an install script and role tasks.
 - New "Guides" documentation section with `Guides.md` overview, "Deploy Odoo module repo" guide and relocated "Upgrade Odoo" guide.
 - Do a port knocking in `certbot_check.yml` task.
+- `grafana` role provisions contact points, notification policies and time intervals from the `grafana_alerting_*` vars and mounts the file to `/etc/grafana/provisioning/alerting/`.
 - Command `run` to execute Ansible commands.
 - New role "Open WebUI" created using `postgres` role as template.
 - New scripts for writing Docker metrics.

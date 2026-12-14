@@ -18,6 +18,13 @@
     - dashboard.yml
   notify: Restart {{ role_name }} container
 
+- name: Copy {{ role_name }} alerting conf
+  ansible.builtin.template:
+    src: alerting.yml
+    dest: "{{ grafana_data_dir }}/alerting.yml"
+  when: grafana_alerting_contact_point_name is defined
+  notify: Restart {{ role_name }} container
+
 - name: Init {{ role_name }} env vars
   ansible.builtin.set_fact:
     grafana_env:
@@ -87,5 +94,6 @@
       - "{{ grafana_volume_name }}:/var/lib/grafana"
       - "{{ grafana_data_dir }}/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml"
       - "{{ grafana_data_dir }}/dashboard.yml:/etc/grafana/provisioning/dashboards/dashboard.yml"
+      - "{{ grafana_data_dir }}/alerting.yml:/etc/grafana/provisioning/alerting/alerting.yml"
     networks:
       - name: "{{ docker_network_name }}"
