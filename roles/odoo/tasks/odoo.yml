@@ -33,6 +33,7 @@
       description: "{{ odoo_description }}"
     image: "{{ odoo_image }}"
     restart_policy: unless-stopped
+    recreate: "{{ odoo_recreate | bool }}"
     state: "{{ odoo_state }}"
     env:
       HOST: "{{ odoo_postgres_hostname }}"

@@ -21,6 +21,15 @@
   tags:
     - odoo
 
+- name: Pull {{ role_name }} image {{ odoo_image }}
+  community.docker.docker_image:
+    name: "{{ odoo_image }}"
+    source: pull
+    force_source: true
+  when: odoo_force_pull | bool
+  tags:
+    - odoo
+
 - name: Include {{ role_name }} tasks
   ansible.builtin.include_tasks: "{{ role_name }}.yml"
   when: odoo_image is defined and odoo_configmap|length == 1

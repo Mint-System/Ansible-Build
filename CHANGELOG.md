@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `odoo` role supports the extra vars `odoo_force_pull` and `odoo_recreate` (both default `false`) to pull the image again and recreate the container, so a mutable image tag is actually updated on deploy.
 - Aligned the `nginx_image` version in `nginx` and `certbot` role documentation and in the test inventory to a single fixed tag.
 - `keycloak` role uses hostname v2 options (`KC_HOSTNAME` with scheme, `KC_PROXY_HEADERS`, `KC_HTTP_ENABLED`) instead of the deprecated v1 option `KC_PROXY`, fixing `invalid_redirect_uri` on the admin console with Keycloak 26. New variable `keycloak_proxy_scheme` (default `https`).
 - When the `nextcloud` container image is updated, the `occ` config tasks are skipped in that run while the entrypoint upgrade runs and applied on the next deployment; fresh deployments (no existing container) are still configured immediately.

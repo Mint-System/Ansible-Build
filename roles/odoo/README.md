@@ -45,6 +45,8 @@ odoo_conf_limit_time_real: 600 # default: 1200
 odoo_etc_hosts: # defaults: {}
   "odoo.example.com": 10.42.5.2
 odoo_backup_set: # See restic_backup_set var in role restic
+odoo_force_pull: true # default: false
+odoo_recreate: true # default: false
 ```
 
 And include it in your playbook.
@@ -87,6 +89,16 @@ Run `ansible-playbook` with extra variables and set the `configmap_filter` (conf
 ```bash
 task play -i inventories/mint_system plays/odoo.yml -t odoo -e "configmap_filter=odoo01-staging"
 ```
+
+### Force pull and recreate
+
+Docker does not update an image tag that exists locally and only recreates a container on config changes. Set both flags to update a mutable tag.
+
+```bash
+task play -i inventories/mint_system plays/odoo.yml -t odoo -e "odoo_force_pull=true" -e "odoo_recreate=true"
+```
+
+Omit `odoo_force_pull` for a custom image built by the role (`odoo_build_image`).
 
 ### Nginx config
 

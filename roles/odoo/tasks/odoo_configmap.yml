@@ -19,6 +19,7 @@
       description: "{{ odoo_description }}"
     image: "{{ odoo_image }}"
     restart_policy: unless-stopped
+    recreate: "{{ odoo_recreate | bool }}"
     env:
       HOST: "{{ odoo_postgres_hostname }}"
       USER: "{{ odoo_postgres_user }}"

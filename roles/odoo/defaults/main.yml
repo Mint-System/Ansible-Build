@@ -26,3 +26,5 @@ odoo_conf_limit_request: 8192
 odoo_conf_limit_time_cpu: 600
 odoo_conf_limit_time_real: 1200
 odoo_workers: 5
+odoo_force_pull: false
+odoo_recreate: false
