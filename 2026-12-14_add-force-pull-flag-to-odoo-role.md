@@ -1,5 +1,5 @@
 ---
-commit_ref: affc20516ccaf9a87900e9239c03bfae53111f68
+commit_ref: da345acd68f015c68fc73392a87a1a32181ddc50
 title: "Add force pull flag to odoo role"
 author: "Janik von Rotz <login@janikvonrotz.ch>"
 session_id: 01a2740e-2e0e-75bd-bd77-864ed7ed3061
