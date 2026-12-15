@@ -11,19 +11,31 @@ alertmanager_basic_auth_username: alertmanager
 alertmanager_basic_auth_password: "{{ vault_alertmanager_basic_auth_password }}"
 alertmanager_nginx_data_dir: "{{ nginx_data_dir }}/proxies"
 alertmanager_config:
+  global:
+    smtp_smarthost: "{{ alertmanager_mail_hostname }}"
+    smtp_from: "{{ alertmanager_mail_from }}"
+    smtp_auth_username: "{{ alertmanager_mail_username }}"
+    smtp_auth_password: "{{ alertmanager_mail_password }}"
+    smtp_require_tls: true
   route:
     group_by: [alertname]
     group_wait: 30s
     group_interval: 5m
     repeat_interval: 1h
-    receiver: web.hook
+    receiver: email
   receivers:
-    - name: web.hook
-      webhook_configs:
-        - url: http://127.0.0.1:5001/
+    - name: email
+      email_configs:
+        - to: "{{ alertmanager_mail_to }}"
   inhibit_rules:
     - source_match:
         severity: critical
       target_match:
         severity: warning
       equal: [alertname, dev, instance]
+
+alertmanager_mail_hostname: mail.example.com:587
+alertmanager_mail_from: alertmanager@example.com
+alertmanager_mail_username: bot@example.com
+alertmanager_mail_password: "{{ vault_grafana_mail_password }}"
+alertmanager_mail_to: ops@example.com

@@ -25,7 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New `odoo_repos` scripts `odoo-repos-list`, `odoo-repos-clone` and `odoo-repos-pull` including an install script and role tasks.
 - New "Guides" documentation section with `Guides.md` overview, "Deploy Odoo module repo" guide and relocated "Upgrade Odoo" guide.
 - Do a port knocking in `certbot_check.yml` task.
-- `grafana` role provisions contact points, notification policies and time intervals from the `grafana_alerting_*` vars and mounts the file to `/etc/grafana/provisioning/alerting/`.
+- `alertmanager` role sends alerts by mail per default (`alertmanager_mail_*`) instead of to an unused webhook receiver.
+- `grafana` role links the Prometheus datasource with the Alertmanager when `grafana_alertmanager_hostname` is set, so Prometheus alert rules are listed in the Grafana alerting UI.
+- Guide "Prometheus, Grafana and Alertmanager" explaining the alert flow, notification routing and verification.
 - Command `run` to execute Ansible commands.
 - New role "Open WebUI" created using `postgres` role as template.
 - New scripts for writing Docker metrics.

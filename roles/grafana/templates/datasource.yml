@@ -6,3 +6,15 @@ datasources:
     access: proxy
     url: http://{{ grafana_prometheus_hostname }}:9090
     basicAuth: false
+{% if grafana_alertmanager_hostname is defined %}
+    jsonData:
+      manageAlerts: true
+      alertmanagerUid: alertmanager
+  - name: Alertmanager
+    uid: alertmanager
+    type: alertmanager
+    access: proxy
+    url: http://{{ grafana_alertmanager_hostname }}:9093
+    jsonData:
+      implementation: prometheus
+{% endif %}
