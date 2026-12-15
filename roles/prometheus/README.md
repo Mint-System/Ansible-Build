@@ -25,6 +25,7 @@ prometheus_hosts: # default: groups['all']
   - server3.example.com
 prometheus_port: 127.0.0.1:9999 # default: 127.0.0.1:9090
 prometheus_retention_time: "90d" # default: "30d"
+prometheus_web_external_url: https://prometheus.example.com # default: "https://monitoring.example.com"
 prometheus_basic_auth_username: metric # default: prometheus
 prometheus_basic_auth_password: # default: "{{ vault_prometheus_basic_auth_password }}"
 prometheus_write_endpoint_enabled: true # default: false

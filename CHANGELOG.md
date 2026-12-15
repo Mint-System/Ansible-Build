@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Do a port knocking in `certbot_check.yml` task.
 - `alertmanager` role sends alerts by mail per default (`alertmanager_mail_*`) instead of to an unused webhook receiver.
 - `grafana` role links the Prometheus datasource with the Alertmanager when `grafana_alertmanager_hostname` is set, so Prometheus alert rules are listed in the Grafana alerting UI.
+- `prometheus` role sets `--web.external-url` from `prometheus_web_external_url`, fixing source links in alert mails pointing at the container hostname.
 - Guide "Prometheus, Grafana and Alertmanager" explaining the alert flow, notification routing and verification.
 - Command `run` to execute Ansible commands.
 - New role "Open WebUI" created using `postgres` role as template.

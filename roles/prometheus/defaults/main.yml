@@ -8,6 +8,7 @@ prometheus_etc_hosts: {}
 prometheus_basic_auth_username: prometheus
 prometheus_basic_auth_password: "{{ vault_prometheus_basic_auth_password }}"
 prometheus_retention_time: 30d
+prometheus_web_external_url: https://monitoring.example.com
 prometheus_alertmanager_basic_auth_password: "{{ vault_prometheus_alertmanager_basic_auth_password }}"
 prometheus_node_exporter_basic_auth_password: "{{ vault_prometheus_node_exporter_basic_auth_password }}"
 prometheus_cadvisor_basic_auth_password: "{{ vault_prometheus_cadvisor_basic_auth_password }}"

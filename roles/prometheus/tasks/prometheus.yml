@@ -58,6 +58,7 @@
       --storage.tsdb.retention.time={{ prometheus_retention_time }}
       --config.file=/etc/prometheus/prometheus.yml
       --web.enable-admin-api
+      --web.external-url={{ prometheus_web_external_url }}
     volumes:
       - "{{ prometheus_volume_name }}:/prometheus"
       - "{{ prometheus_data_dir }}/prometheus.yml:/etc/prometheus/prometheus.yml"
