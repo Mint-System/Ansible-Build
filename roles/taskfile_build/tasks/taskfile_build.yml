@@ -49,3 +49,4 @@
     etc_hosts: "{{ taskfile_build_etc_hosts }}"
     networks:
       - name: "{{ docker_network_name }}"
+    recreate: true
