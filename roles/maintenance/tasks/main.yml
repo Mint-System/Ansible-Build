@@ -16,3 +16,11 @@
   when: maintenance and (ansible_distribution == 'Ubuntu' or ansible_distribution == 'Debian')
   tags:
     - maintenance
+
+- name: Include {{ role_name }} snap tasks
+  ansible.builtin.include_tasks: "{{ role_name }}_snap.yml"
+  when:
+    - maintenance
+    - ansible_distribution == 'Ubuntu'
+  tags:
+    - maintenance

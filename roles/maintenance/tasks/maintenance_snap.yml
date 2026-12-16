@@ -1,0 +1,16 @@
+---
+- name: Gather package facts
+  ansible.builtin.package_facts:
+    manager: auto
+
+- name: Clear snap cache
+  when: "'snapd' in ansible_facts.packages"
+  block:
+    - name: Set snap refresh policy
+      ansible.builtin.command: snap set system refresh.retain=2
+      changed_when: false
+
+    - name: Remove snap cache
+      ansible.builtin.file:
+        path: /var/lib/snapd/cache
+        state: absent
