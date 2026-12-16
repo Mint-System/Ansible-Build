@@ -26,6 +26,16 @@ odoo_sysctls_disable_ipv6: 1
 odoo_conf_limit_request: 8192
 odoo_conf_limit_time_cpu: 600
 odoo_conf_limit_time_real: 1200
+odoo_conf_limit_memory_soft: 805306368
+odoo_conf_limit_memory_hard: 1073741824
+odoo_conf_limit_memory_soft_gevent: "False"
+odoo_conf_limit_memory_hard_gevent: "False"
+odoo_conf_max_cron_threads: 2
+odoo_conf_db_maxconn: 64
 odoo_workers: 5
 odoo_force_pull: false
 odoo_recreate: false
+odoo_memory: "0"
+odoo_memory_swap: "0"
+odoo_cpus: "0"
+odoo_pids_limit: -1

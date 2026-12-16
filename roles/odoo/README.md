@@ -33,15 +33,26 @@ odoo_postgres_password: # default: "{{ vault_postgres_password }}"
 odoo_master_password: # default: "{{ vault_odoo_master_password | default('') }}"
 odoo_addons_git_repos: https://github.com/OCA/partner-contact.git#18.0
 odoo_dbfilter: .* # default: "^%d$"
+odoo_db_name: odoo # default: ""
 odoo_list_db: "true" # default: "false"
 odoo_proxy_mode: "false" # default: "true"
 odoo_log_level: debug # default: info
 odoo_python_install: prometheus_client
 odoo_server_wide_modules: dbfilter_from_header
 odoo_workers: 0 # default: 5
+odoo_conf_max_cron_threads: 1 # default: 2
+odoo_conf_db_maxconn: 32 # default: 64
 odoo_conf_limit_request: 4096 # default: 8192
 odoo_conf_limit_time_cpu: 300 # default: 600
 odoo_conf_limit_time_real: 600 # default: 1200
+odoo_conf_limit_memory_soft: 2147483648 # default: 805306368
+odoo_conf_limit_memory_hard: 2684354560 # default: 1073741824
+odoo_conf_limit_memory_soft_gevent: "False" # default: "False"
+odoo_conf_limit_memory_hard_gevent: "False" # default: "False"
+odoo_memory: 1.5g # default: "0"
+odoo_memory_swap: 2g # default: "0"
+odoo_cpus: "0" # default: "0"
+odoo_pids_limit: -1 # default: -1
 odoo_etc_hosts: # defaults: {}
   "odoo.example.com": 10.42.5.2
 odoo_backup_set: # See restic_backup_set var in role restic
@@ -147,6 +158,27 @@ Add this config to the proxy `options` to enable API access from other domains:
       add_header 'Access-Control-Allow-Headers' 'Accept,Authorization,Cache-Control,Content-Type,DNT,If-Modified-Since,Keep-Alive,Origin,User-Agent,X-Requested-With,X-API-Key';
 ```
 
+### Pin the cron worker to one database
+
+`odoo_dbfilter` only restricts HTTP. The cron worker uses `odoo/service/server.py`:
+
+```python
+def cron_database_list():
+    return config['db_name'] or list_dbs(force=True)
+```
+
+With an empty `db_name` it lists every database of the Postgres user, ignoring `dbfilter`, and runs their cron jobs. Containers sharing a Postgres instance therefore race on the same `ir_cron` rows and write to the wrong filestore.
+
+`odoo_db_name` closes this path. Do not set it on a container that serves several databases, HTTP access to the others would break.
+
+```yaml
+odoo_database: odoo
+odoo_dbfilter: "{{ odoo_database }}"
+odoo_db_name: "{{ odoo_database }}"
+```
+
+Verify with `docker logs <hostname> | grep INFO` that only the own database is logged.
+
 ### Calculate workers
 
 The amount of workers to be set depends the amount CPUs available on the host.
@@ -160,3 +192,27 @@ ansible -i inventories/mint_system all -m shell -a "grep -c ^processor /proc/cpu
 Odoo's official formula is: workers = (CPUs × 2) + 1
 
 In case of 4 CPUs it is 9 workers.
+
+### Memory limits
+
+`odoo_conf_limit_memory_soft` and `odoo_conf_limit_memory_hard` apply **per process** (each HTTP, gevent and cron worker), not per container. Soft recycles the worker after its current request; hard kills it with `MemoryError`. Neither stops the container.
+
+Values are bytes. The default is 768 MB soft / 1 GiB hard, about 3x the measured 165-260 MB per worker. Keep it below `host RAM / (odoo_workers + gevent_workers + max_cron_threads + 1)`: a limit above the available RAM never fires, so Odoo never recycles the worker and the kernel OOM killer kills a random process instead (the image defaults of 2 GiB / 2.5 GiB have this problem on small hosts).
+
+The soft limit also sizes the registry LRU as `limit_memory_soft / 15MB`, relevant only for multi-database containers.
+
+Example for a single 9-worker instance on a large host, where the default would recycle too eagerly:
+
+```yaml
+odoo_conf_limit_memory_soft: 2147483648 # 2 GiB
+odoo_conf_limit_memory_hard: 2684354560 # 2.5 GiB
+```
+
+### Container limits
+
+`odoo_memory`, `odoo_memory_swap`, `odoo_cpus` and `odoo_pids_limit` bound the whole container and default to unlimited (`0`, `0`, `0`, `-1`). Use them when instances or a database container share a host. `odoo_memory_swap` must be at or above `odoo_memory`, otherwise Docker disables swap.
+
+```yaml
+odoo_memory: 1.5g
+odoo_memory_swap: 2g
+```
