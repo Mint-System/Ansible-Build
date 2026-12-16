@@ -33,9 +33,11 @@ if [[ -z "$docker_data_dir" || "$docker_data_dir" == "<no value>" ]]; then
     docker_data_dir="/var/lib/docker"
 fi
 
+shopt -s nullglob
 for dir in "$docker_data_dir"/volumes/*/
 do
     du -s "$dir" --block-size=1 | sed -E 's;([0-9]*).*\s(\/.*\/([^/]*))\/$;node_directory_size_bytes{directory="\2",volume="\3"} \1;g' >> /var/tmp/node_directory_size_bytes.prom.$$
 done
+shopt -u nullglob
 
 mv /var/tmp/node_directory_size_bytes.prom.$$ /var/tmp/node_directory_size_bytes.prom

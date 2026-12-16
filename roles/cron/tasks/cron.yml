@@ -10,6 +10,12 @@
     env: true
     job: "{{ package_path_var }}"
 
+- name: Disable cron mail notifications
+  ansible.builtin.cron:
+    name: MAILTO
+    env: true
+    job: ""
+
 - name: Add bin folder to system-wide $PATH
   ansible.builtin.copy:
     dest: /etc/profile.d/custom-path.sh
