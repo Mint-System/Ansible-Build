@@ -15,9 +15,10 @@
 - name: Process DNS records for each zone
   include_tasks: infomaniak_dns.yml
   vars:
-    zone_name: "{{ item.item.zone }}"
-    zone_records: "{{ item.item.records }}"
-    current_records: "{{ item.json.data if item.status == 200 else [] }}"
+    # In check mode the GET is skipped, so there is nothing to compare against
+    zone_name: "{{ (item.item | default(item)).zone }}"
+    zone_records: "{{ (item.item | default(item)).records }}"
+    current_records: "{{ item.json.data | default([]) }}"
   loop: "{{ existing_records.results }}"
   loop_control:
-    label: "{{ item.item.zone }}"
+    label: "{{ (item.item | default(item)).zone }}"

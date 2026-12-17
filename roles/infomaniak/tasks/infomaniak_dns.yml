@@ -11,10 +11,6 @@
   loop_control:
     loop_var: record
 
-- name: Show DNS present list for {{ zone_name }}
-  debug:
-    var: infomaniak_dns_present
-
 - name: Reset normalized desired records for {{ zone_name }}
   ansible.builtin.set_fact:
     infomaniak_desired_records: []
@@ -22,13 +18,19 @@
 - name: Normalize desired records for {{ zone_name }}
   ansible.builtin.set_fact:
     infomaniak_desired_records: "{{ infomaniak_desired_records + [record | combine({'source': _source, 'target': _target, 'key': _source + '-' + record.type + '-'
-      + _target})] }}"
+      + _target, 'id': _current.id | default(omit), 'current_key': _current.key | default(omit), 'current_ttl': _current.ttl | default(omit)})] }}"
   loop: "{{ zone_records }}"
   loop_control:
     loop_var: record
     label: "{{ record.source if record.source != '' else '.' }} ({{ record.type }})"
   vars:
     _source: "{{ record.source if record.source != '' else '.' }}"
+    # Prefer an exact match, otherwise the first unused record on the same source and type
+    _exact: "{{ infomaniak_dns_present | selectattr('key', 'equalto', _source + '-' + record.type + '-' + _target) | list }}"
+    _claimed: "{{ infomaniak_desired_records | map(attribute='id') | select('defined') | list }}"
+    _same: "{{ infomaniak_dns_present | selectattr('source', 'equalto', _source) | selectattr('type', 'equalto', record.type) | rejectattr('id', 'in', _claimed) |
+      list }}"
+    _current: "{{ (_exact + _same)[0] | default({}) }}"
     _target: >-
       {%- if record.type == 'MX' -%}
         {{ record.target if (record.target is string and record.target.startswith('10 ')) else '10 ' + record.target }}
@@ -60,11 +62,12 @@
     label: "{{ record.source }} ({{ record.type }})"
   when:
     - record.state == 'present'
+    - record.id is not defined
     - record.key not in (infomaniak_dns_present | map(attribute='key') | list)
 
-- name: Update TTL on unchanged DNS records for {{ zone_name }}
+- name: Update changed DNS records for {{ zone_name }}
   ansible.builtin.uri:
-    url: "{{ infomaniak_api_url }}{{ zone_name }}/records/{{ existing_entry.id }}"
+    url: "{{ infomaniak_api_url }}{{ zone_name }}/records/{{ record.id }}"
     method: PUT
     headers:
       Authorization: "Bearer {{ infomaniak_token }}"
@@ -74,22 +77,60 @@
       source: "{{ record.source }}"
       type: "{{ record.type }}"
       target: "{{ record.target }}"
-      ttl: "{{ record.ttl }}"
+      ttl: "{{ record.ttl | default(3600) }}"
     status_code: [200, 201]
     return_content: true
   register: update_result
-  loop: "{{ infomaniak_desired_records }}"
+  loop: "{{ infomaniak_desired_records | selectattr('id', 'defined') | selectattr('current_key', 'defined') | list }}"
   loop_control:
     loop_var: record
     label: "{{ record.source }} ({{ record.type }})"
-  vars:
-    _matched: "{{ infomaniak_dns_present | selectattr('key', 'equalto', record.key) | list }}"
-    existing_entry: "{{ _matched[0] if _matched | length > 0 else {} }}"
+  # The API cannot change target of a record, only source and ttl
   when:
     - record.state == 'present'
-    - record.ttl is defined
-    - _matched | length > 0
-    - existing_entry.ttl != record.ttl
+    - record.key == record.current_key
+    - record.ttl | default(3600) != record.current_ttl
+
+- name: Delete replaced DNS records for {{ zone_name }}
+  ansible.builtin.uri:
+    url: "{{ infomaniak_api_url }}{{ zone_name }}/records/{{ record.id }}"
+    method: DELETE
+    headers:
+      Authorization: "Bearer {{ infomaniak_token }}"
+    status_code: [200, 204]
+    return_content: true
+  register: replace_delete_result
+  loop: "{{ infomaniak_desired_records | selectattr('id', 'defined') | selectattr('current_key', 'defined') | list }}"
+  loop_control:
+    loop_var: record
+    label: "{{ record.source }} ({{ record.type }})"
+  when:
+    - record.state == 'present'
+    - record.key != record.current_key
+
+- name: Recreate replaced DNS records for {{ zone_name }}
+  ansible.builtin.uri:
+    url: "{{ infomaniak_api_url }}{{ zone_name }}/records"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ infomaniak_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      source: "{{ record.source }}"
+      type: "{{ record.type }}"
+      target: "{{ record.target }}"
+      ttl: "{{ record.ttl | default(3600) }}"
+    status_code: [200, 201]
+    return_content: true
+  register: replace_create_result
+  loop: "{{ infomaniak_desired_records | selectattr('id', 'defined') | selectattr('current_key', 'defined') | list }}"
+  loop_control:
+    loop_var: record
+    label: "{{ record.source }} ({{ record.type }})"
+  when:
+    - record.state == 'present'
+    - record.key != record.current_key
 
 - name: Delete DNS records for {{ zone_name }}
   ansible.builtin.uri:
