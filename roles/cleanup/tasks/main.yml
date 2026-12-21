@@ -36,8 +36,11 @@
       - nginx
       - node_exporter
       - odoo
+      - onlyoffice_documentserver
+      - open_webui
       - openldap
       - pgadmin
+      - pgbouncer
       - postgres
       - prometheus
       - promtail

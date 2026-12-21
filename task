@@ -623,7 +623,11 @@ test-project() {
             prometheus,prometheus_data,prometheus_volume,\
             grafana,grafana_data,grafana_volume,\
             loki,loki_data,loki_volume,\
-            promtail,promtail_data,promatil_volume,\
+            promtail,promtail_data,promtail_volume,\
+            keycloak,\
+            open_webui,open_webui_volume,\
+            pgbouncer,\
+            onlyoffice_documentserver,\
             docker_compose,docker_compose_data"
     else
         echo "Setup localhost"

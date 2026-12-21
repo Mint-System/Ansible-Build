@@ -1,0 +1,11 @@
+---
+- name: Remove open_webui container {{ open_webui_hostname }}
+  community.docker.docker_container:
+    name: "{{ open_webui_hostname }}"
+    state: absent
+
+- name: Remove open_webui volume {{ open_webui_volume_name }}
+  community.docker.docker_volume:
+    name: "{{ open_webui_volume_name }}"
+    state: absent
+  when: '"open_webui_volume" in ansible_run_tags'

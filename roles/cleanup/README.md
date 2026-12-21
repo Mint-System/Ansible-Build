@@ -57,9 +57,12 @@ So to remove everything you would run `task play -i inventories/mint_system play
 - nginx
 - node_exporter
 - odoo
+- onlyoffice_documentserver
+- open_webui
 - openldap
 - packages
 - pgadmin
+- pgbouncer
 - postgres
 - prometheus
 - promtail

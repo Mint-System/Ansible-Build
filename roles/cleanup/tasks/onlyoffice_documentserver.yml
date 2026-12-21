@@ -1,0 +1,5 @@
+---
+- name: Remove onlyoffice_documentserver container {{ onlyoffice_documentserver_hostname }}
+  community.docker.docker_container:
+    name: "{{ onlyoffice_documentserver_hostname }}"
+    state: absent

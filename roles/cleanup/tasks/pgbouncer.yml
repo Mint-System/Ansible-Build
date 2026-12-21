@@ -1,0 +1,5 @@
+---
+- name: Remove pgbouncer container {{ pgbouncer_hostname }}
+  community.docker.docker_container:
+    name: "{{ pgbouncer_hostname }}"
+    state: absent
