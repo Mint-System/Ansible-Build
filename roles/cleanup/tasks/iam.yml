@@ -1,9 +1,9 @@
 ---
 - name: Remove users
   ansible.builtin.user:
-    user: "{{ item.username }}"
+    name: "{{ item.username }}"
     state: absent
     remove: true
     force: true
-  loop: "{{ iam_users }}"
-  when: item.hosts is defined and inventory_hostname_short in item.hosts and item.state == 'absent'
+  loop: "{{ (iam_users | default([])) + (host_iam_users | default([])) }}"
+  when: item.hosts is defined and inventory_hostname_short in item.hosts and item.state | default('present') == 'absent'
