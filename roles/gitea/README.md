@@ -14,7 +14,7 @@ Configure the role.
 
 ```yml
 # https://hub.docker.com/r/gitea/gitea/
-gitea_image: gitea/gitea:1.22.1
+gitea_image: gitea/gitea:28.5.0
 gitea_description: Git Server # default: Gitea
 gitea_hostname: git01
 odoo_ports:

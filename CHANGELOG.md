@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated the Gitea instance on `eos` from `gitea/gitea:1.22.1` to `gitea/gitea:28.5.0` and aligned the `gitea` role README example with the new release line.
 - `odoo` role supports the extra vars `odoo_force_pull` and `odoo_recreate` (both default `false`) to pull the image again and recreate the container, so a mutable image tag is actually updated on deploy.
 - `odoo` role passes the container env vars `MAX_CRON_THREADS`, `DB_MAXCONN`, `LIMIT_MEMORY_SOFT`, `LIMIT_MEMORY_HARD`, `LIMIT_MEMORY_SOFT_GEVENT` and `LIMIT_MEMORY_HARD_GEVENT`, configurable via `odoo_conf_max_cron_threads`, `odoo_conf_db_maxconn` and `odoo_conf_limit_memory_*`. Defaults are 2 cron threads, `db_maxconn` 64, gevent limits `False` and 768 MB soft / 1 GiB hard per worker. The 2 GiB / 2.5 GiB image defaults were replaced because they exceed the RAM of a small host, so Odoo never recycled a worker and the kernel OOM killer killed a random process instead. 768 MB leaves ~3x headroom over the measured 165-260 MB RSS per worker; raise it per host for long-running reports or a large registry.
 - `odoo` role supports the container limits `odoo_memory`, `odoo_memory_swap`, `odoo_cpus` and `odoo_pids_limit`, defaulting to `0`, `0`, `0` and `-1` (unlimited).
