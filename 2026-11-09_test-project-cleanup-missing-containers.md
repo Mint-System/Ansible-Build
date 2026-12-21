@@ -1,5 +1,5 @@
 ---
-commit_ref: 6c6f8cbc2fb06ca1f754b02edd7248844d95e700
+commit_ref: 4c01e0e7d2fca3e09207567a85a01888cf2a8ea5
 title: "Test project cleanup missing containers"
 author: "Janik von Rotz <login@janikvonrotz.ch>"
 action: implement
