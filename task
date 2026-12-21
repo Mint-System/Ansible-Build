@@ -53,7 +53,7 @@ help-table() {
     rows+=("lint||Lint Ansible roles and playbooks.")
     rows+=("source||Source the Python virtual env.")
     rows+=("===REPORT===| | ")
-    rows+=("get-last-hostname|[role]|Search inventory for \$ROLE_hostname entries.")
+    rows+=("get-last-hostname|<prefix>|Search inventories for _hostname: <prefix>[0-9]+ entries.")
     rows+=("list-hosts|[path] [grep]|Lists all hosts of an inventory.")
     rows+=("list-roles||Lists all roles.")
     rows+=("list-vault||Lists vault identities.")
@@ -531,23 +531,30 @@ list-roles() {
 }
 
 get-last-hostname() {
-    if [[ -z "$1" ]]; then echo '$1 is empty'; exit; fi
+    if [[ -z "$1" ]]; then echo '$1/role is empty'; exit; fi
     local role="$1"
 
-    echo "Search inventories folder for '${role}_hostname: $role'"
+    echo "Search inventories folder for '_hostname: ${role}[0-9]+'"
     local all_hostnames
-    all_hostnames=$(rg -I --no-ignore "^${role}_hostname: ${role}.+" inventories | cut -d' ' -f2 | sort -u)
+    all_hostnames=$(rg -I --no-ignore --no-filename -o -r '$1' "_hostname: (${role}[0-9]+)" inventories | sort -u)
+
+    if [[ -z "$all_hostnames" ]]; then
+        echo "No hostnames found for '${role}'."
+        return 0
+    fi
 
     local highest
-    highest=$(echo "$all_hostnames" | grep -oE "^${role}[0-9]+" | sed "s/${role}//" | sort -n | tail -1)
+    highest=$(printf '%s\n' "$all_hostnames" | grep -oE "^${role}[0-9]+" | sed "s/${role}//" | sort -n | tail -1)
+    local highest_number=$((10#$highest))
     echo "Highest hostname: ${role}${highest}"
     echo "Free hostnames:"
-    for i in $(seq 1 "$highest"); do
+    local i
+    for ((i = 1; i <= highest_number + 1; i++)); do
         local num
         num=$(printf "%02d" "$i")
         local hostname="${role}${num}"
 
-        if ! echo "$all_hostnames" | grep -q "^${hostname}"; then
+        if ! printf '%s\n' "$all_hostnames" | grep -q "^${hostname}$"; then
             echo "$hostname"
         fi
     done

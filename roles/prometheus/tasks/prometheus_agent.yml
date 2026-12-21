@@ -1,0 +1,44 @@
+---
+- name: Create {{ role_name }} agent volume
+  community.docker.docker_volume:
+    name: "{{ prometheus_volume_name }}"
+
+- name: Ensure {{ role_name }} agent data dir exists
+  ansible.builtin.file:
+    path: "{{ prometheus_data_dir }}"
+    state: directory
+    # The official image runs as nobody (gid 65534).
+    group: "65534"
+    mode: "0750"
+
+- name: Copy {{ role_name }} agent conf
+  ansible.builtin.template:
+    src: prometheus_agent.yml
+    dest: "{{ prometheus_data_dir }}/prometheus.yml"
+    group: "65534"
+    mode: "0640"
+  notify: Restart {{ role_name }} container
+
+- name: Start {{ role_name }} agent container {{ prometheus_hostname }}
+  community.docker.docker_container:
+    name: "{{ prometheus_hostname }}"
+    labels:
+      description: "{{ prometheus_description }}"
+    image: "{{ prometheus_image }}"
+    restart_policy: unless-stopped
+    command: >
+      --config.file=/etc/prometheus/prometheus.yml
+      --storage.agent.path=/prometheus
+      --web.enable-lifecycle
+      --web.enable-admin-api
+      --enable-feature=agent
+    volumes:
+      - "{{ prometheus_volume_name }}:/prometheus"
+      - "{{ prometheus_data_dir }}/prometheus.yml:/etc/prometheus/prometheus.yml"
+    ports:
+      - "{{ prometheus_port }}:9090"
+    networks:
+      - name: "{{ docker_network_name }}"
+    # FIXME: explicit setting of network_mode: bridge is just a workaround and shouldn't be necessary
+    network_mode: bridge
+    etc_hosts: "{{ prometheus_etc_hosts }}"

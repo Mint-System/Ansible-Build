@@ -24,3 +24,6 @@ prometheus_uptime_kuma_exporter_basic_auth_password: "{{ vault_prometheus_uptime
 prometheus_alerting: {}
 prometheus_custom_scrapers: ""
 prometheus_write_endpoint_enabled: false
+prometheus_agent_enabled: false
+prometheus_agent_write_basic_auth_username: "{{ prometheus_basic_auth_username }}"
+prometheus_agent_write_basic_auth_password: "{{ prometheus_basic_auth_password }}"

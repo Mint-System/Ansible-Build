@@ -1,12 +1,20 @@
 ---
 - name: Include {{ role_name }} tasks
   ansible.builtin.include_tasks: "{{ role_name }}.yml"
-  when: prometheus_image is defined
+  when: prometheus_image is defined and not prometheus_agent_enabled
   tags:
     - prometheus
 
+- name: Include {{ role_name }} agent tasks
+  ansible.builtin.include_tasks: "{{ role_name }}_agent.yml"
+  when: prometheus_image is defined and prometheus_agent_enabled
+  tags:
+    - prometheus
+    - prometheus_agent
+
 - name: Include {{ role_name }} nginx config tasks
   ansible.builtin.include_tasks: "{{ role_name }}_nginx_config.yml"
+  when: nginx_hostname is defined and not prometheus_agent_enabled
   tags:
     - prometheus
     - prometheus_nginx_config

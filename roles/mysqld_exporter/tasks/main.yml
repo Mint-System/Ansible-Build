@@ -7,7 +7,7 @@
 
 - name: Include {{ role_name }} nginx config tasks
   ansible.builtin.include_tasks: "{{ role_name }}_nginx_config.yml"
-  when: mysqld_exporter_hostname is defined
+  when: nginx_hostname is defined and mysqld_exporter_hostname is defined
   tags:
     - mysqld_exporter
     - mysqld_exporter_nginx_config

@@ -1,0 +1,34 @@
+---
+global:
+  external_labels:
+    agent: {{ inventory_hostname | to_json }}
+
+scrape_configs:
+{% if node_exporter_hostname is defined %}
+  - job_name: node-exporter
+    scrape_interval: 30s
+    honor_labels: true
+    static_configs:
+      - targets:
+          - {{ (node_exporter_hostname + ':9100') | to_json }}
+    relabel_configs:
+      - target_label: instance
+        replacement: {{ ansible_host | to_json }}
+{% endif %}
+{% if cadvisor_hostname is defined %}
+  - job_name: cadvisor
+    scrape_interval: 30s
+    honor_labels: true
+    static_configs:
+      - targets:
+          - {{ (cadvisor_hostname + ':8080') | to_json }}
+    relabel_configs:
+      - target_label: instance
+        replacement: {{ ansible_host | to_json }}
+{% endif %}
+
+remote_write:
+  - url: {{ prometheus_agent_write_endpoint | to_json }}
+    basic_auth:
+      username: {{ prometheus_agent_write_basic_auth_username | to_json }}
+      password: {{ prometheus_agent_write_basic_auth_password | to_json }}

@@ -84,6 +84,21 @@ And include it in your playbook.
   - role: prometheus
 ```
 
+### Agent mode
+
+Deploy Prometheus in agent mode to scrape local exporters and forward metrics without nginx:
+
+```yml
+prometheus_image: prom/prometheus:v2.54.1
+prometheus_hostname: prom01
+prometheus_agent_enabled: true # default: false
+prometheus_agent_write_endpoint: https://prometheus.example.com/api/v1/write
+node_exporter_hostname: node01
+cadvisor_hostname: cadvisor01
+```
+
+The agent scrapes `node_exporter_hostname:9100` and `cadvisor_hostname:8080` over the Docker network. Both jobs set `instance` to `ansible_host` and the external `agent` label to `inventory_hostname`. Remote write credentials default to `prometheus_basic_auth_username` and `prometheus_basic_auth_password`; override them with `prometheus_agent_write_basic_auth_username` and `prometheus_agent_write_basic_auth_password` if needed.
+
 ## Docs
 
 ### Predefined scrape configs
