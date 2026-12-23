@@ -1,0 +1,15 @@
+log:
+  level: info
+
+runner:
+  capacity: {{ gitea_runner_capacity }}
+  labels:
+{% for label in gitea_runner_labels %}
+    - "{{ label }}"
+{% endfor %}
+
+container:
+  force_pull: {{ gitea_runner_force_pull | bool | lower }}
+
+cache:
+  enabled: false

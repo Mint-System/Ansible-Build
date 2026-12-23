@@ -38,6 +38,7 @@
 | ![forgejo_runner logo](/logos/forgejo_runner.png)  | [forgejo_runner](roles/forgejo_runner/) | service | Deploy Forgejo runner container. The runner uses the host Docker daemon to spawn jobs. |
 | ![fstab logo](/logos/fstab.png)  | [fstab](roles/fstab/) | environment | Configure the fstab file. |
 | ![gitea logo](/logos/gitea.png)  | [gitea](roles/gitea/) | application | Deploy Gitea container. |
+| ![gitea_runner logo](/logos/gitea_runner.png)  | [gitea_runner](roles/gitea_runner/) | service | Deploy Gitea runner container. The runner uses the host Docker daemon to spawn jobs. |
 | ![git logo](/logos/git.png)  | [git](roles/git/) | environment | Checkout Git repositories. |
 | ![grafana logo](/logos/grafana.png)  | [grafana](roles/grafana/) | service | Deploy Grafana container. |
 | ![greenlight logo](/logos/greenlight.png)  | [greenlight](roles/greenlight/) | application | Greenlight is a simple front-end application for BigBlueButton |

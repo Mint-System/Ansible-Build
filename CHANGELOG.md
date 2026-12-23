@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- New `gitea_runner` role that deploys the `gitea/runner` container and registers it on a Gitea instance with `gitea_runner_url` and `gitea_runner_registration_token`. Jobs run in containers of the host Docker daemon, the runner is configured with `gitea_runner_labels` and `gitea_runner_capacity`, and the registration is kept in the `gitea_runner_volume_name` volume.
+- Deployed `gitea_runner` as `runner02` on `eos` with the `ubuntu-latest` label for `git.aersolution.com`.
 - New `taskfile_build` role that deploys the `mintsystem/taskfile.build` container to clone, build and serve a git repo. Supports deploy keys (`taskfile_build_ssh_public_key`, `taskfile_build_ssh_private_key`), a sops age key (`taskfile_build_sops_age_key`), Taskfile commands, a container command override and cron jobs running `docker exec` in the container.
 - `taskfile_build` role options `taskfile_build_etc_hosts` for extra `/etc/hosts` entries and `taskfile_build_extra_env` for additional container env vars.
 - `taskfile_build_cron_jobs` supports `chdir` to set the working directory of the `docker exec` call.

@@ -1,0 +1,12 @@
+---
+gitea_runner_description: Gitea Runner
+gitea_runner_image: gitea/runner:6.2.1
+gitea_runner_hostname: runner
+gitea_runner_registration_token: "{{ vault_gitea_runner_registration_token }}"
+gitea_runner_url:
+gitea_runner_labels:
+  - "ubuntu-latest:docker://docker.gitea.com/runner-images:ubuntu-latest"
+gitea_runner_force_pull: false
+gitea_runner_capacity: 1
+gitea_runner_volume_name: "{{ gitea_runner_hostname }}"
+gitea_runner_data_dir: "/usr/share/{{ gitea_runner_hostname }}"

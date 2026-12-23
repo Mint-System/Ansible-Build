@@ -58,6 +58,8 @@
       tags: coturn
     - role: forgejo_runner
       tags: forgejo_runner
+    - role: gitea_runner
+      tags: gitea_runner
     - role: git
       tags: git
     - role: php_fpm

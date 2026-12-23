@@ -1,0 +1,37 @@
+---
+- name: Create {{ role_name }} volume
+  community.docker.docker_volume:
+    name: "{{ gitea_runner_volume_name }}"
+  when: gitea_runner_volume_name is defined
+
+- name: Ensure {{ role_name }} data dir exists
+  ansible.builtin.file:
+    path: "{{ gitea_runner_data_dir }}"
+    state: directory
+    mode: "0750"
+
+- name: Copy {{ role_name }} config
+  ansible.builtin.template:
+    src: config.yaml
+    dest: "{{ gitea_runner_data_dir }}/config.yaml"
+    mode: "0600"
+  notify: Restart {{ role_name }} container
+
+- name: Start {{ role_name }} container {{ gitea_runner_hostname }}
+  community.docker.docker_container:
+    name: "{{ gitea_runner_hostname }}"
+    labels:
+      description: "{{ gitea_runner_description }}"
+    image: "{{ gitea_runner_image }}"
+    restart_policy: unless-stopped
+    env:
+      GITEA_INSTANCE_URL: "{{ gitea_runner_url }}"
+      GITEA_RUNNER_NAME: "{{ gitea_runner_hostname }}"
+      GITEA_RUNNER_REGISTRATION_TOKEN: "{{ gitea_runner_registration_token }}"
+      CONFIG_FILE: /config/config.yaml
+    volumes:
+      - "{{ gitea_runner_data_dir }}/config.yaml:/config/config.yaml:ro"
+      - "{{ gitea_runner_volume_name }}:/data"
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - name: "{{ docker_network_name }}"
