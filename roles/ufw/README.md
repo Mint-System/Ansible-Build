@@ -36,6 +36,10 @@ And include it in your playbook.
 
 ## Docs
 
+### SSH port
+
+The role resets the firewall, so the rule for `ssh_port` is replaced by the port `sshd -T` reports. The play fails if no port is found. Set `ssh_port` to the same value as the `ssh` role to avoid the warning.
+
 ### Disable or enable ufw manually
 
 Enable ufw manually.

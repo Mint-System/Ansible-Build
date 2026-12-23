@@ -18,6 +18,10 @@
       USER: "{{ gitea_user }}"
       LOCAL_ROOT_URL: "{{ gitea_root_url }}"
       GITEA__service__DISABLE_REGISTRATION: "{{ gitea_disable_registration | default('false') }}"
+      GITEA__server__DISABLE_SSH: "false"
+      GITEA__server__SSH_DOMAIN: "{{ gitea_ssh_domain }}"
+      GITEA__server__SSH_PORT: "{{ gitea_ssh_port }}"
+      GITEA__server__SSH_LISTEN_PORT: "22"
 
 - name: Append postgres config to gitea env
   ansible.builtin.set_fact:

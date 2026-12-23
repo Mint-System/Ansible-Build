@@ -13,6 +13,30 @@
     msg: Package ufw not installed
   when: "'ufw' not in ansible_facts.packages"
 
+- name: Get sshd listen port
+  ansible.builtin.shell:
+    cmd: "set -o pipefail; sshd -T 2>/dev/null | awk '/^port /{print $2}' | sort -rn | head -1"
+    executable: /bin/bash
+  register: ufw_sshd_port
+  changed_when: false
+  check_mode: false
+
+- name: Sort SSH rule last
+  ansible.builtin.set_fact:
+    ufw_rule_sets: "{{ ufw_rule_sets | combine({'default': (ufw_rule_sets.default | rejectattr('port', 'in', [ssh_port | string, ufw_sshd_port.stdout]) | list) + [{'rule': 'allow', 'port': ufw_sshd_port.stdout, 'proto': 'tcp'}]}) }}"
+
+- name: Fail if sshd has no port
+  ansible.builtin.fail:
+    msg: "Cannot determine the sshd port, ufw must not be reset without an SSH rule."
+  when: ufw_sshd_port.stdout | length == 0
+
+- name: Warn if ssh_port differs from the sshd port
+  ansible.builtin.debug:
+    msg: >-
+      ssh_port is {{ ssh_port }} but sshd listens on {{ ufw_sshd_port.stdout }}.
+      The firewall allows {{ ufw_sshd_port.stdout }}, align ssh_port with the ssh role.
+  when: ufw_sshd_port.stdout | int != ssh_port | int
+
 - name: Reset ufw
   community.general.ufw:
     state: reset

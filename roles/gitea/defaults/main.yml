@@ -5,5 +5,7 @@ gitea_user: git
 gitea_postgres_database: gitea
 gitea_postgres_user: gitea
 gitea_postgres_password: "{{ vault_gitea_postgres_password }}"
+gitea_ssh_domain: "{{ gitea_root_url | urlsplit('hostname') }}"
+gitea_ssh_port: 1022
 gitea_ports:
-  - "222:22"
+  - "{{ gitea_ssh_port }}:22"
